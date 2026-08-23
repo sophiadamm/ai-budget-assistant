@@ -1,0 +1,12 @@
+GET http://localhost:8080/transactions/ALIMENTACAO
+
+### Testar a transcrição de áudio
+POST http://localhost:8080/transactions/ai
+Content-Type: multipart/form-data; boundary=MeuSeparador
+
+--MeuSeparador
+Content-Disposition: form-data; name="file"; filename="teste_transcricao_01.mp3"
+Content-Type: audio/mpeg
+
+< ./src/test/resources/audio/teste_transcricao_01.mp3
+--MeuSeparador--

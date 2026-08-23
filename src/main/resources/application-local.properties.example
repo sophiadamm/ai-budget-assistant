@@ -1,0 +1,12 @@
+# Modelo de configuração para quem não utiliza o Docker
+# Para usar, renomeie este arquivo para 'application-local.properties' 
+# e rode a aplicação com o profile 'local': ./gradlew bootRun --args='--spring.profiles.active=local'
+
+spring.docker.compose.enabled=false
+
+spring.datasource.url=jdbc:mysql://localhost:3306/budgeting?createDatabaseIfNotExist=true
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# Coloque as credenciais do seu MySQL local (ou passe via variável de ambiente)
+spring.datasource.username=root
+spring.datasource.password=${MYSQL_PASSWORD:sua_senha_aqui}
