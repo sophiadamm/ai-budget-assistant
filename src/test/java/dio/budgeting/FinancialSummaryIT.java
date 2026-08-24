@@ -43,6 +43,9 @@ public class FinancialSummaryIT {
                                 .baseUrl("http://localhost:" + port)
                                 // o resumo via IA pode demorar mais que o timeout padrão de 5s
                                 .responseTimeout(Duration.ofSeconds(30))
+                                // aumenta o limite de buffer para suportar respostas de áudio MP3
+                                // (padrão é 256KB — insuficiente para o TTS da OpenAI)
+                                .codecs(c -> c.defaultCodecs().maxInMemorySize(5 * 1024 * 1024))
                                 .build();
         }
 
