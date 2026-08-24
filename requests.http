@@ -19,8 +19,15 @@ Content-Type: application/json
   "category": "PHARMA"
 }
 
-### 3. Listar transações para ver o "createdAt" voltando na API
+### 3. Listar transações por categoria
 GET http://localhost:8080/transactions/GROCERIES
+
+### 4. Resumo financeiro via IA (por usuário identificado)
+GET http://localhost:8080/transactions/summary
+X-User-Id: joao_silva
+
+### 5. Resumo financeiro via IA (usuário anônimo)
+GET http://localhost:8080/transactions/summary
 
 ### Testar a transcrição de áudio via IA
 # ⚠️  O VS Code REST Client NÃO suporta salvar respostas binárias em arquivo.
@@ -30,3 +37,11 @@ GET http://localhost:8080/transactions/GROCERIES
 #   -F "file=@src/test/resources/audio/teste_transcricao_01.mp3" \
 #   -o resposta_ia.mp3 \
 #   && xdg-open resposta_ia.mp3
+
+### . Resumo financeiro em áudio via IA
+GET http://localhost:8080/transactions/summary/audio
+X-User-Id: joao_silva
+
+curl -H "X-User-Id: usuario_teste_sophia" \
+     http://localhost:8080/transactions/summary/audio \
+     --output resumo.mp3
