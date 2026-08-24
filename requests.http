@@ -1,12 +1,32 @@
-GET http://localhost:8080/transactions/ALIMENTACAO
+### 1. Criar transação COM usuário identificado (via X-User-Id)
+POST http://localhost:8080/transactions
+Content-Type: application/json
+X-User-Id: joao_silva
 
-### Testar a transcrição de áudio
-POST http://localhost:8080/transactions/ai
-Content-Type: multipart/form-data; boundary=MeuSeparador
+{
+  "description": "Mercado mensal",
+  "amount": 45050,
+  "category": "GROCERIES"
+}
 
---MeuSeparador
-Content-Disposition: form-data; name="file"; filename="teste_transcricao_01.mp3"
-Content-Type: audio/mpeg
+### 2. Criar transação SEM usuário (ficará como usuario_anonimo)
+POST http://localhost:8080/transactions
+Content-Type: application/json
 
-< ./src/test/resources/audio/teste_transcricao_01.mp3
---MeuSeparador--
+{
+  "description": "Farmácia de emergência",
+  "amount": 2500,
+  "category": "PHARMA"
+}
+
+### 3. Listar transações para ver o "createdAt" voltando na API
+GET http://localhost:8080/transactions/GROCERIES
+
+### Testar a transcrição de áudio via IA
+# ⚠️  O VS Code REST Client NÃO suporta salvar respostas binárias em arquivo.
+# Use o curl abaixo no terminal para testar e ouvir a resposta da IA:
+#
+# curl -X POST http://localhost:8080/transactions/ai \
+#   -F "file=@src/test/resources/audio/teste_transcricao_01.mp3" \
+#   -o resposta_ia.mp3 \
+#   && xdg-open resposta_ia.mp3
