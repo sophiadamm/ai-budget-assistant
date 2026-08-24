@@ -1,4 +1,31 @@
-### 1. Criar transação COM usuário identificado (via X-User-Id)
+## =============================================================================
+##  AI Budget Assistant — HTTP Request Examples
+##  Use este arquivo com: VS Code REST Client (extensão humao.rest-client)
+##                    ou: IntelliJ IDEA HTTP Client
+## =============================================================================
+##
+##  ⚡ ANTES DE COMEÇAR:
+##    1. Certifique-se que a aplicação está rodando: ./gradlew bootRun
+##    2. A API estará disponível em: http://localhost:8080
+##
+##  📌 CATEGORIAS VÁLIDAS: GROCERIES | PHARMA | AUTO
+##
+##  💰 VALORES: informe sempre em CENTAVOS
+##    Exemplos: 4500 = R$ 45,00 | 15090 = R$ 150,90 | 100000 = R$ 1.000,00
+##
+##  👤 IDENTIFICAÇÃO DE USUÁRIO (header X-User-Id):
+##    - Opcional em todos os endpoints
+##    - Quando omitido, o usuário fica como "usuario_anonimo"
+##    - O resumo financeiro filtra por esse ID — use o mesmo valor nas chamadas
+## =============================================================================
+
+
+## ─────────────────────────────────────────────
+##  SEÇÃO 1: TRANSAÇÕES (CRUD simples via JSON)
+## ─────────────────────────────────────────────
+
+### 1.1 Criar transação — usuário identificado
+# Cria uma transação de R$ 450,50 em GROCERIES para o usuário "joao_silva"
 POST http://localhost:8080/transactions
 Content-Type: application/json
 X-User-Id: joao_silva
@@ -9,7 +36,38 @@ X-User-Id: joao_silva
   "category": "GROCERIES"
 }
 
-### 2. Criar transação SEM usuário (ficará como usuario_anonimo)
+###
+
+### 1.2 Criar transação — farmácia
+# Cria uma transação de R$ 32,00 em PHARMA para o mesmo usuário
+POST http://localhost:8080/transactions
+Content-Type: application/json
+X-User-Id: joao_silva
+
+{
+  "description": "Farmácia vitaminas",
+  "amount": 3200,
+  "category": "PHARMA"
+}
+
+###
+
+### 1.3 Criar transação — combustível
+# Cria uma transação de R$ 85,00 em AUTO para o mesmo usuário
+POST http://localhost:8080/transactions
+Content-Type: application/json
+X-User-Id: joao_silva
+
+{
+  "description": "Posto de gasolina",
+  "amount": 8500,
+  "category": "AUTO"
+}
+
+###
+
+### 1.4 Criar transação SEM usuário identificado
+# Quando o header X-User-Id é omitido, o sistema usa "usuario_anonimo"
 POST http://localhost:8080/transactions
 Content-Type: application/json
 
@@ -19,29 +77,109 @@ Content-Type: application/json
   "category": "PHARMA"
 }
 
-### 3. Listar transações por categoria
+###
+
+### 1.5 Listar transações por categoria — GROCERIES
+# Retorna todas as transações da categoria, independentemente do usuário
 GET http://localhost:8080/transactions/GROCERIES
 
-### 4. Resumo financeiro via IA (por usuário identificado)
+###
+
+### 1.6 Listar transações por categoria — AUTO
+GET http://localhost:8080/transactions/AUTO
+
+###
+
+
+## ─────────────────────────────────────────────
+##  SEÇÃO 2: RESUMO FINANCEIRO VIA IA (texto)
+## ─────────────────────────────────────────────
+##
+##  O endpoint GET /transactions/summary:
+##    1. Busca todas as transações do usuário (X-User-Id)
+##    2. Envia os dados para o GPT-4o-mini com um prompt estruturado
+##    3. Retorna uma análise com: totais por categoria, maior gasto e dica de economia
+##
+##  ⏳ Pode demorar 5–15 segundos (chamada à OpenAI API)
+
+### 2.1 Resumo financeiro — usuário joao_silva
+# Crie pelo menos algumas transações com X-User-Id: joao_silva antes de chamar
 GET http://localhost:8080/transactions/summary
 X-User-Id: joao_silva
 
-### 5. Resumo financeiro via IA (usuário anônimo)
+###
+
+### 2.2 Resumo financeiro — usuário anônimo
+# Retorna análise das transações sem X-User-Id (usuario_anonimo)
 GET http://localhost:8080/transactions/summary
 
-### Testar a transcrição de áudio via IA
-# ⚠️  O VS Code REST Client NÃO suporta salvar respostas binárias em arquivo.
-# Use o curl abaixo no terminal para testar e ouvir a resposta da IA:
-#
-# curl -X POST http://localhost:8080/transactions/ai \
-#   -F "file=@src/test/resources/audio/teste_transcricao_01.mp3" \
-#   -o resposta_ia.mp3 \
-#   && xdg-open resposta_ia.mp3
+###
 
-### . Resumo financeiro em áudio via IA
+
+## ─────────────────────────────────────────────
+##  SEÇÃO 3: RESUMO FINANCEIRO EM ÁUDIO (TTS)
+## ─────────────────────────────────────────────
+##
+##  O endpoint GET /transactions/summary/audio:
+##    1. Gera o resumo textual (igual ao da Seção 2)
+##    2. Converte o texto em voz usando gpt-4o-mini-tts (voz: nova)
+##    3. Retorna um arquivo MP3 para download
+##
+##  ⚠️  O VS Code REST Client NÃO consegue reproduzir/salvar arquivos binários.
+##  Use o comando curl abaixo no terminal para testar esse endpoint:
+##
+##  curl -H "X-User-Id: joao_silva" \
+##       http://localhost:8080/transactions/summary/audio \
+##       --output resumo.mp3 && xdg-open resumo.mp3
+
+### 3.1 Resumo em áudio (apenas visualização do status via REST Client)
+# Retorna 200 OK com Content-Type: audio/mp3 — use curl para salvar o arquivo
 GET http://localhost:8080/transactions/summary/audio
 X-User-Id: joao_silva
 
-curl -H "X-User-Id: usuario_teste_sophia" \
-     http://localhost:8080/transactions/summary/audio \
-     --output resumo.mp3
+###
+
+
+## ─────────────────────────────────────────────
+##  SEÇÃO 4: COMANDO DE VOZ COM IA (áudio → IA → áudio)
+## ─────────────────────────────────────────────
+##
+##  O endpoint POST /transactions/ai:
+##    1. Recebe um arquivo de áudio (MP3, M4A, WAV, etc.)
+##    2. Transcreve o áudio com OpenAI Whisper (whisper-1)
+##    3. O GPT-4o-mini interpreta o texto e decide quais ferramentas usar:
+##       - persist-transaction: para salvar novos gastos
+##       - list-transactions-by-category: para consultar gastos por categoria
+##    4. Converte a resposta em texto para áudio MP3 (TTS)
+##    5. Retorna o arquivo MP3 com a confirmação falada
+##
+##  ⚠️  Este endpoint retorna áudio binário — use CURL no terminal:
+##
+##  # Usando um arquivo de teste do projeto:
+##  curl -X POST http://localhost:8080/transactions/ai \
+##    -F "file=@src/test/resources/audio/teste_transcricao_01.mp3" \
+##    -o resposta_ia.mp3 && xdg-open resposta_ia.mp3
+##
+##  # Usando uma gravação própria (M4A do celular funciona!):
+##  curl -X POST http://localhost:8080/transactions/ai \
+##    -F "file=@src/test/resources/audio/recording-1.m4a" \
+##    -o resposta_ia.mp3 && xdg-open resposta_ia.mp3
+##
+##  📁 Arquivos de áudio disponíveis em: src/test/resources/audio/
+##     - teste_transcricao_01.mp3 até teste_transcricao_05.mp3
+##     - recording-1.m4a até recording-6.m4a
+
+### 4.1 Transcrição de áudio via REST Client (apenas status — use curl para ouvir)
+# Este request só valida que o endpoint responde 200 OK
+# Para ouvir a resposta, use os comandos curl acima
+POST http://localhost:8080/transactions/ai
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="teste_transcricao_01.mp3"
+Content-Type: audio/mpeg
+
+< src/test/resources/audio/teste_transcricao_01.mp3
+--boundary--
+
+###
